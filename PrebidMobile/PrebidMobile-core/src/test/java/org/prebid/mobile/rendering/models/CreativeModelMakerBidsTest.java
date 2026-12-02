@@ -162,7 +162,7 @@ public class CreativeModelMakerBidsTest {
         modelMakerBids.makeModels(configuration, bidResponse);
 
         assertTrue(configuration.isAdType(AdFormat.VAST));
-        verify(mockExtractor, Mockito.times(1)).extract(any());
+        verify(mockExtractor, Mockito.times(1)).extract(any(), any());
     }
 
     @Test
@@ -173,7 +173,7 @@ public class CreativeModelMakerBidsTest {
         modelMakerBids.makeVideoModels(mockConfig, vast);
 
         verify(mockConfig).setAdFormat(eq(AdFormat.VAST));
-        verify(mockExtractor).extract(eq(vast));
+        verify(mockExtractor).extract(eq(vast), any());
     }
 
     @Test

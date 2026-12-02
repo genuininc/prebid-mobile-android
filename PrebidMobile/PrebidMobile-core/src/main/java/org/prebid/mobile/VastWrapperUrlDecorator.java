@@ -17,6 +17,7 @@
 package org.prebid.mobile;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 /**
  * Rewrites a VAST wrapper's {@code VASTAdTagURI} before the Rendering API fetches it.
@@ -26,6 +27,10 @@ import androidx.annotation.NonNull;
  * Manager tag, the Google PAL nonce ({@code givn}) and whether the ad autoplays and starts muted.
  * The decorator adds them. It is called on every wrapper hop, and returns the URL unchanged for a
  * tag it does not handle.
+ * <p>
+ * The decorator is process-wide while ads load concurrently, so a decorator that must know which ad
+ * a wrapper belongs to implements {@link #decorate(String, String)}, which is given the ad unit's
+ * id (see {@code BannerView#getAdUnitId()}).
  *
  * @see PrebidMobile#setVastWrapperUrlDecorator(VastWrapperUrlDecorator)
  */
@@ -37,4 +42,16 @@ public interface VastWrapperUrlDecorator {
      */
     @NonNull
     String decorate(@NonNull String vastUrl);
+
+    /**
+     * Like {@link #decorate(String)}, for the ad the wrapper belongs to.
+     *
+     * @param vastUrl  the wrapper's tag URL, as the VAST names it
+     * @param adUnitId the id of the ad unit that is loading it, or null when it is not known
+     * @return the URL to fetch instead; an empty result fetches {@code vastUrl} unchanged
+     */
+    @NonNull
+    default String decorate(@NonNull String vastUrl, @Nullable String adUnitId) {
+        return decorate(vastUrl);
+    }
 }

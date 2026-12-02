@@ -19,6 +19,7 @@ package org.prebid.mobile.rendering.loading;
 import android.text.TextUtils;
 import android.util.Log;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import org.prebid.mobile.LogUtil;
 import org.prebid.mobile.PrebidMobile;
@@ -47,6 +48,7 @@ public class VastParserExtractor {
     private AdResponseParserVast latestVastWrapperParser;
 
     private int vastWrapperCount;
+    @Nullable private String adUnitId;
 
     private final ResponseHandler responseHandler = new ResponseHandler() {
         @Override
@@ -81,6 +83,15 @@ public class VastParserExtractor {
     }
 
     public void extract(String vast) {
+        extract(vast, null);
+    }
+
+    /**
+     * @param adUnitId the id of the ad unit this VAST is loaded for, handed to the app's
+     *                 {@link VastWrapperUrlDecorator} with each wrapper's tag
+     */
+    public void extract(String vast, @Nullable String adUnitId) {
+        this.adUnitId = adUnitId;
         performVastUnwrap(vast);
     }
 
@@ -133,7 +144,7 @@ public class VastParserExtractor {
                 return;
             }
 
-            asyncVastLoader.loadVast(decorateWrapperUrl(vastUrl), responseHandler);
+            asyncVastLoader.loadVast(decorateWrapperUrl(vastUrl, adUnitId), responseHandler);
         }
         else {
             final AdResponseParserBase[] parserArray = {rootVastParser, latestVastWrapperParser};
@@ -163,12 +174,18 @@ public class VastParserExtractor {
      */
     @VisibleForTesting
     static String decorateWrapperUrl(String vastUrl) {
+        return decorateWrapperUrl(vastUrl, null);
+    }
+
+    /** As {@link #decorateWrapperUrl(String)}, for the ad unit whose wrapper this is. */
+    @VisibleForTesting
+    static String decorateWrapperUrl(String vastUrl, @Nullable String adUnitId) {
         VastWrapperUrlDecorator decorator = PrebidMobile.getVastWrapperUrlDecorator();
         if (decorator == null) {
             return vastUrl;
         }
         try {
-            String decorated = decorator.decorate(vastUrl);
+            String decorated = decorator.decorate(vastUrl, adUnitId);
             return TextUtils.isEmpty(decorated) ? vastUrl : decorated;
         } catch (Exception e) {
             LogUtil.error(TAG, "VAST wrapper URL decorator failed: " + Log.getStackTraceString(e));

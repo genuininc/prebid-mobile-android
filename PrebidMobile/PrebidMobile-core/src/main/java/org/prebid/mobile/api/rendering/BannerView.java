@@ -675,6 +675,15 @@ public class BannerView extends FrameLayout {
         return displayView == null ? -1 : displayView.getVideoPositionMs();
     }
 
+    /**
+     * This ad unit's id: what its VAST wrapper tags are tagged with when the app's
+     * {@link org.prebid.mobile.VastWrapperUrlDecorator} is asked to decorate one, so the decorator
+     * can tell which ad a wrapper belongs to.
+     */
+    public String getAdUnitId() {
+        return adUnitConfig.getFingerprint();
+    }
+
     /** The video's duration, in ms — the player's once it knows it, the VAST's before — or -1. */
     public long getVideoDurationMs() {
         return displayView == null ? -1 : displayView.getVideoDurationMs();

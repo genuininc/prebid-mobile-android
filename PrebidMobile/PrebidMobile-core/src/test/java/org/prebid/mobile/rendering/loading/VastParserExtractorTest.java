@@ -22,6 +22,8 @@ import org.junit.runner.RunWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import androidx.annotation.NonNull;
+import org.prebid.mobile.VastWrapperUrlDecorator;
 import org.prebid.mobile.PrebidMobile;
 import org.prebid.mobile.api.exceptions.AdException;
 import org.prebid.mobile.rendering.models.internal.VastExtractorResult;
@@ -111,6 +113,30 @@ public class VastParserExtractorTest {
             String responseString = ResourceUtils.convertResourceToString("vast_wrapper_linear_nonlinear.xml");
             vastParserExtractor.extract(responseString);
             verify(mockAsyncVastLoader).loadVast(eq("http://SecondaryAdServer.vast.tag?givn=nonce"), any());
+        } finally {
+            PrebidMobile.setVastWrapperUrlDecorator(null);
+        }
+    }
+
+    @Test
+    public void wrapperWithDecorator_IsToldWhichAdUnitLoadsIt() throws IOException {
+        PrebidMobile.setVastWrapperUrlDecorator(new VastWrapperUrlDecorator() {
+            @NonNull
+            @Override
+            public String decorate(@NonNull String vastUrl) {
+                return vastUrl + "?unknown";
+            }
+
+            @NonNull
+            @Override
+            public String decorate(@NonNull String vastUrl, String adUnitId) {
+                return vastUrl + "?ad=" + adUnitId;
+            }
+        });
+        try {
+            String responseString = ResourceUtils.convertResourceToString("vast_wrapper_linear_nonlinear.xml");
+            vastParserExtractor.extract(responseString, "unit-7");
+            verify(mockAsyncVastLoader).loadVast(eq("http://SecondaryAdServer.vast.tag?ad=unit-7"), any());
         } finally {
             PrebidMobile.setVastWrapperUrlDecorator(null);
         }

@@ -106,7 +106,7 @@ public class CreativeModelMakerBids {
     public void makeVideoModels(AdUnitConfiguration adConfiguration, String vast) {
         this.adConfiguration = adConfiguration;
         this.adConfiguration.setAdFormat(AdFormat.VAST);
-        parserExtractor.extract(vast);
+        parserExtractor.extract(vast, adConfiguration.getFingerprint());
     }
 
     public void cancel() {
