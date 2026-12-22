@@ -34,6 +34,8 @@ import org.prebid.mobile.rendering.video.vast.*;
 import org.prebid.mobile.rendering.video.vast.Tracking;
 
 import java.util.ArrayList;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static org.prebid.mobile.rendering.parser.AdResponseParserVast.*;
 
@@ -43,6 +45,9 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
     public static final String HTML_CREATIVE_TAG = "HTML";
 
     static final String VIDEO_CREATIVE_TAG = "Video";
+
+    private static final Pattern SKIP_OFFSET_PERCENT = Pattern.compile("(\\d{1,3}(?:\\.\\d+)?)%");
+    private static final Pattern SKIP_OFFSET_TIME = Pattern.compile("\\d{1,2}:\\d{2}:\\d{2}(?:\\.\\d{1,3})?");
 
     @NonNull private final AdLoadListener listener;
 
@@ -96,6 +101,21 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
         this.viewableUrl = url;
     }
 
+    /**
+     * The VAST {@code skipoffset} in ms: a time ({@code HH:MM:SS}, with optional {@code .mmm}) or a
+     * share of the ad's duration ({@code n%}). -1, not skippable, when there is none or it cannot be
+     * read: 0 would let the viewer skip at once.
+     */
+    static long getSkipOffsetMs(String skipOffset, long durationMs) {
+        String offset = skipOffset != null ? skipOffset.trim() : "";
+        Matcher percent = SKIP_OFFSET_PERCENT.matcher(offset);
+        if (percent.matches()) {
+            double share = Double.parseDouble(percent.group(1)) / 100;
+            return durationMs > 0 && share <= 1 ? Math.round(durationMs * share) : -1;
+        }
+        return SKIP_OFFSET_TIME.matcher(offset).matches() ? Utils.getMsFrom(offset) : -1;
+    }
+
     private void makeModelsContinued() {
         try {
             // TODO: If we want to support a VAST Buffet, we'll need to put the following in a
@@ -112,7 +132,10 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
             final ArrayList<String> videoErrorUrls = rootVastParser.getErrorUrls(rootVastParser, 0);
             final String vastClickThroughUrl = rootVastParser.getClickThroughUrl(rootVastParser, 0);
             final String videoDuration = latestVastWrapperParser.getVideoDuration(latestVastWrapperParser, 0);
-            final String skipOffset = latestVastWrapperParser.getSkipOffset(latestVastWrapperParser, 0);
+            final long skipOffsetMs = getSkipOffsetMs(
+                latestVastWrapperParser.getSkipOffset(latestVastWrapperParser, 0),
+                Utils.getMsFrom(videoDuration)
+            );
             final AdVerifications adVerifications = rootVastParser.getAdVerification(latestVastWrapperParser, 0);
 
             checkVideoDuration(Utils.getMsFrom(videoDuration));
@@ -133,7 +156,7 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
                                    ? latestVastWrapperParser.getAudioMediaFileUrl(latestVastWrapperParser, 0)
                                    : latestVastWrapperParser.getMediaFileUrl(latestVastWrapperParser, 0));
             videoModel.setMediaDuration(Utils.getMsFrom(videoDuration));
-            videoModel.setSkipOffset(Utils.getMsFrom(skipOffset));
+            videoModel.setSkipOffset(skipOffsetMs);
             videoModel.setAdVerifications(adVerifications);
             videoModel.setAuid(rootVastParser.getVast().getAds().get(0).getId());
             videoModel.setWidth(latestVastWrapperParser.getWidth());
@@ -172,7 +195,7 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
                     latestVastWrapperParser,
                     vastClickThroughUrl,
                     Utils.getMsFrom(videoDuration),
-                    Utils.getMsFrom(skipOffset)
+                    skipOffsetMs
                 ));
             } catch (RuntimeException e) {
                 LogUtil.error(TAG, "Unable to read the VAST ad info: " + e.getMessage());

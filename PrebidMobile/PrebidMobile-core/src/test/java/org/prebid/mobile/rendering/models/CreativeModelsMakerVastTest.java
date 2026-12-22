@@ -171,6 +171,26 @@ public class CreativeModelsMakerVastTest {
         assertEquals("https://cdn.test/video.mp4", videoModel.getMediaUrl());
     }
 
+    @Test
+    public void testSkipOffsetIsATimeOrAShareOfTheDuration() {
+        assertEquals(5_000, CreativeModelsMakerVast.getSkipOffsetMs("00:00:05", 20_000));
+        assertEquals(5_000, CreativeModelsMakerVast.getSkipOffsetMs("00:00:05.000", 20_000));
+        assertEquals(0, CreativeModelsMakerVast.getSkipOffsetMs("00:00:00", 20_000));
+        assertEquals(5_000, CreativeModelsMakerVast.getSkipOffsetMs("25%", 20_000));
+        assertEquals(2_500, CreativeModelsMakerVast.getSkipOffsetMs(" 12.5% ", 20_000));
+    }
+
+    @Test
+    public void testSkipOffsetThatCannotBeReadIsNotSkippable() {
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs(null, 20_000));
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs("", 20_000));
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs("soon", 20_000));
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs("5", 20_000));
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs("150%", 20_000));
+        // A share of a duration the VAST does not give.
+        assertEquals(-1, CreativeModelsMakerVast.getSkipOffsetMs("25%", -1));
+    }
+
     // To test wrappers, we use a mock server to handle the vast wrapper redirect
     @Test
     public void testMakeModelsWrapper() throws Exception {
