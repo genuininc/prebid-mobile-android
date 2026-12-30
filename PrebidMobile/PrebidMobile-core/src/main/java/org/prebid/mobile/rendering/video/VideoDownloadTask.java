@@ -154,9 +154,8 @@ public class VideoDownloadTask extends FileDownloadTask {
                 LogUtil.debug(TAG, "File " + shortenedPath + " is expired or broken. Downloading a new one");
                 file.delete();
                 result = super.sendRequest(param);
-            } else if (!LruController.isAlreadyCached(shortenedPath)) {
-                result = super.sendRequest(param);
             }
+            // Otherwise it is whole and fresh, and the player reads it from there.
         }
         else {
             result = super.sendRequest(param);

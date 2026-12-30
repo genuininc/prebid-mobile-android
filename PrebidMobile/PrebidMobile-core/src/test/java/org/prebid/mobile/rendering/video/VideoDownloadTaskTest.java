@@ -137,11 +137,13 @@ public class VideoDownloadTaskTest {
     @Test
     public void anAudioFileOnDisk_isKept() throws IOException {
         assertEquals("on disk", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
+        assertEquals(0, server.getRequestCount());
     }
 
     @Test
     public void aVideoFileOnDisk_isKept() throws IOException {
         assertEquals("on disk", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO));
+        assertEquals(0, server.getRequestCount());
     }
 
     @Test
