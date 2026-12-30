@@ -156,11 +156,15 @@ public class AdResponseParserVast extends AdResponseParserBase {
         }
     }
 
+    /** The document as it was received. */
+    private final String xml;
+
     public AdResponseParserVast(String data) throws VastParseError {
         trackings = new ArrayList<>();
         impressions = new ArrayList<>();
         clickTrackings = new ArrayList<>();
         ready = false;
+        xml = data;
 
         try {
             readVAST(data);
@@ -172,6 +176,11 @@ public class AdResponseParserVast extends AdResponseParserBase {
 
     public VAST getVast() {
         return vast;
+    }
+
+    /** The document as it was received. */
+    public String getXml() {
+        return xml;
     }
 
     private void readVAST(String data) throws XmlPullParserException, IOException {

@@ -17,6 +17,8 @@
 package org.prebid.mobile.rendering.video;
 
 import android.app.Activity;
+import android.net.Uri;
+import android.media.MediaMetadataRetriever;
 import android.content.Context;
 import okhttp3.HttpUrl;
 import okhttp3.mockwebserver.MockResponse;
@@ -33,9 +35,12 @@ import org.prebid.mobile.test.utils.ResourceUtils;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.shadows.util.DataSource;
+import org.robolectric.shadows.ShadowMediaMetadataRetriever;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -127,5 +132,36 @@ public class VideoDownloadTaskTest {
         File dir = file.getAbsoluteFile().getParentFile();
         String[] partials = dir.list((d, name) -> name.startsWith(file.getName() + ".") && name.endsWith(".part"));
         assertEquals(0, partials == null ? 0 : partials.length);
+    }
+
+    @Test
+    public void anAudioFileOnDisk_isKept() throws IOException {
+        assertEquals("on disk", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
+    }
+
+    @Test
+    public void aVideoFileOnDisk_isKept() throws IOException {
+        assertEquals("on disk", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO));
+    }
+
+    @Test
+    public void aFileWithNoMediaInIt_isDownloadedAgain() throws IOException {
+        assertEquals("downloaded", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_TITLE));
+    }
+
+    /** What the file holds after another ad loads the same media; {@code key} is what it has of its own. */
+    private String contentAfterLoadingAgain(int key) throws IOException {
+        file = new File("media-with-" + key);
+        Files.write(file.toPath(), "on disk".getBytes());
+        ShadowMediaMetadataRetriever.addMetadata(
+                DataSource.toDataSource(context, Uri.fromFile(file)), key, "yes");
+        server.enqueue(new MockResponse().setResponseCode(200).setBody("downloaded"));
+
+        new VideoDownloadTask(
+                context.getApplicationContext(),
+                file, listener, Mockito.mock(AdUnitConfiguration.class)).execute(params);
+
+        assertNotNull(path);
+        return new String(Files.readAllBytes(file.toPath()));
     }
 }

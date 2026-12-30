@@ -131,6 +131,26 @@ public class VastAdInfoFactoryTest {
     }
 
     @Test
+    public void inlineVastXml_isTheAdsOwnDocumentWithoutAWrapper() throws Exception {
+        AdResponseParserVast parser = parse("vast_inline_ad_info.xml");
+
+        VastAdInfo info = VastAdInfoFactory.from(parser, parser, null, 15_000, -1);
+
+        assertEquals(ResourceUtils.convertResourceToString("vast_inline_ad_info.xml"), info.getInlineVastXml());
+    }
+
+    @Test
+    public void inlineVastXml_isTheDocumentTheWrapperLedTo() throws Exception {
+        AdResponseParserVast wrapper = parse("vast_wrapper_genuin_extension.xml");
+        AdResponseParserVast inline = parse("vast_inline_minimal.xml");
+        wrapper.setWrapper(inline);
+
+        VastAdInfo info = VastAdInfoFactory.from(wrapper, inline, null, 10_000, -1);
+
+        assertEquals(ResourceUtils.convertResourceToString("vast_inline_minimal.xml"), info.getInlineVastXml());
+    }
+
+    @Test
     public void minimalAd_leavesWhatItDoesNotSayEmpty() throws Exception {
         AdResponseParserVast parser = parse("vast_inline_minimal.xml");
 

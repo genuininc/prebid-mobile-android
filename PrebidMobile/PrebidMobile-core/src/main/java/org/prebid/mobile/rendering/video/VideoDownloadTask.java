@@ -150,7 +150,7 @@ public class VideoDownloadTask extends FileDownloadTask {
         String shortenedPath = getShortenedPath();
         if (file.exists()) {
             LogUtil.debug(TAG, "File exists: " + shortenedPath);
-            if (isVideoFileExpired(file) || !isVideoFileValid(applicationContext, file)) {
+            if (isVideoFileExpired(file) || !isMediaFileValid(applicationContext, file)) {
                 LogUtil.debug(TAG, "File " + shortenedPath + " is expired or broken. Downloading a new one");
                 file.delete();
                 result = super.sendRequest(param);
@@ -171,12 +171,13 @@ public class VideoDownloadTask extends FileDownloadTask {
         return diff > TimeUnit.HOURS.toMillis(1);
     }
 
-    private boolean isVideoFileValid(Context context, File file) {
+    /** Whether the file is whole: an audio ad's media has no video track. */
+    private boolean isMediaFileValid(Context context, File file) {
         try {
             MediaMetadataRetriever retriever = new MediaMetadataRetriever();
             retriever.setDataSource(context, Uri.fromFile(file));
-            String hasVideo = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO);
-            return hasVideo.equals("yes");
+            return "yes".equals(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO))
+                || "yes".equals(retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO));
         }
         catch (Exception e) {
             return false;

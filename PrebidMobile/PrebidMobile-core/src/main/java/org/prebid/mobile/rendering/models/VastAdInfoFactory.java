@@ -69,7 +69,8 @@ public final class VastAdInfoFactory {
         Ad inlineAd = firstInlineAd(latestParser.getVast());
         if (inlineAd != null) {
             InLine inline = inlineAd.getInline();
-            builder.setAdId(inlineAd.getId())
+            builder.setInlineVastXml(latestParser.getXml())
+                .setAdId(inlineAd.getId())
                 .setAdSystem(inline.getAdSystem() == null ? null : trimmed(inline.getAdSystem().getValue()))
                 .setAdTitle(valueOf(inline.getAdTitle()))
                 .setAdvertiser(valueOf(inline.getAdvertiser()))

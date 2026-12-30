@@ -56,6 +56,7 @@ public final class VastAdInfo {
     @Nullable private final String ctaText;
     @Nullable private final String brandLogoUrl;
     @Nullable private final String brandColor;
+    @Nullable private final String inlineVastXml;
 
     private VastAdInfo(Builder builder) {
         adId = builder.adId;
@@ -72,6 +73,7 @@ public final class VastAdInfo {
         ctaText = builder.ctaText;
         brandLogoUrl = builder.brandLogoUrl;
         brandColor = builder.brandColor;
+        inlineVastXml = builder.inlineVastXml;
     }
 
     /** The {@code Ad} element's id. */
@@ -154,6 +156,15 @@ public final class VastAdInfo {
     @Nullable
     public String getBrandColor() {
         return brandColor;
+    }
+
+    /**
+     * The VAST document that holds the InLine ad: the one the wrappers led to, or the ad's own when it
+     * has none. For an app that looks the creative up by what its VAST says.
+     */
+    @Nullable
+    public String getInlineVastXml() {
+        return inlineVastXml;
     }
 
     /** One {@code MediaFile} of the linear creative. */
@@ -288,6 +299,7 @@ public final class VastAdInfo {
         private String ctaText;
         private String brandLogoUrl;
         private String brandColor;
+        private String inlineVastXml;
 
         public Builder setAdId(@Nullable String adId) {
             this.adId = adId;
@@ -356,6 +368,11 @@ public final class VastAdInfo {
 
         public Builder setBrandColor(@Nullable String brandColor) {
             this.brandColor = brandColor;
+            return this;
+        }
+
+        public Builder setInlineVastXml(@Nullable String inlineVastXml) {
+            this.inlineVastXml = inlineVastXml;
             return this;
         }
 
