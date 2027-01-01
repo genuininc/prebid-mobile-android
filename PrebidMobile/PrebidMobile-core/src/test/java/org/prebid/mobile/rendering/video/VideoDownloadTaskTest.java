@@ -151,6 +151,39 @@ public class VideoDownloadTaskTest {
         assertEquals("downloaded", contentAfterLoadingAgain(MediaMetadataRetriever.METADATA_KEY_TITLE));
     }
 
+    @Test
+    public void mediaWithTheSameFileName_isEachAdsOwn() throws IOException {
+        assertEquals("ad a", downloaded("/a/audio.mp3", "ad a"));
+        // Ad A's file is whole and fresh: under a shared name, ad B would play it.
+        assertEquals("ad b", downloaded("/b/audio.mp3", "ad b"));
+        assertEquals("ad a", read(mediaFile("/a/audio.mp3")));
+        assertEquals(2, server.getRequestCount());
+    }
+
+    /** What is stored for the media at {@code urlPath} once an ad has loaded it. */
+    private String downloaded(String urlPath, String body) throws IOException {
+        server.enqueue(new MockResponse().setResponseCode(200).setBody(body));
+        File media = mediaFile(urlPath);
+        params.url = server.url(urlPath).toString();
+
+        new VideoDownloadTask(
+                context.getApplicationContext(),
+                media, listener, Mockito.mock(AdUnitConfiguration.class)).execute(params);
+
+        ShadowMediaMetadataRetriever.addMetadata(
+                DataSource.toDataSource(context, Uri.fromFile(media)),
+                MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO, "yes");
+        return read(media);
+    }
+
+    private File mediaFile(String urlPath) {
+        return new File(context.getFilesDir(), LruController.getShortenedPath(server.url(urlPath).toString()));
+    }
+
+    private static String read(File media) throws IOException {
+        return new String(Files.readAllBytes(media.toPath()));
+    }
+
     /** What the file holds after another ad loads the same media; {@code key} is what it has of its own. */
     private String contentAfterLoadingAgain(int key) throws IOException {
         file = new File("media-with-" + key);

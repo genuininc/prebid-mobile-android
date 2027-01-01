@@ -37,6 +37,7 @@ import org.prebid.mobile.rendering.video.OmEventTracker;
 import org.prebid.mobile.rendering.video.VideoAdEvent;
 import org.prebid.mobile.rendering.video.VideoCreative;
 import org.prebid.mobile.rendering.video.VideoCreativeModel;
+import org.prebid.mobile.rendering.video.vast.VASTErrorCodes;
 import org.prebid.mobile.rendering.views.interstitial.InterstitialManager;
 import org.prebid.mobile.test.utils.WhiteBox;
 import org.robolectric.Robolectric;
@@ -246,7 +247,21 @@ public class CreativeFactoryTest {
         creativeFactory.start();
 
         verify(mockTrackingManager).fireEventTrackingURLs(errorUrlsWithCode(403));
-        verify(mockListener).onFailure(any(AdException.class));
+        verify(mockListener).onFailure(new AdException(
+                AdException.INTERNAL_ERROR, VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR.toString()));
+    }
+
+    @Test
+    public void vastCreativeWithOnlyAudioMedia_saysItHasAudio() throws Exception {
+        CreativeFactory creativeFactory = createVastFactory(mock(TrackingManager.class), "");
+        ((VideoCreativeModel) WhiteBox.field(CreativeFactory.class, "creativeModel").get(creativeFactory))
+                .setHasAudioMedia(true);
+
+        creativeFactory.start();
+
+        verify(mockListener).onFailure(new AdException(
+                AdException.INTERNAL_ERROR,
+                VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR + " " + CreativeFactory.HAS_AUDIO_MEDIA));
     }
 
     @Test

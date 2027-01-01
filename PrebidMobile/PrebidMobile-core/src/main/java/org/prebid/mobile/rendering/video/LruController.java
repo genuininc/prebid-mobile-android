@@ -19,17 +19,29 @@ package org.prebid.mobile.rendering.video;
 import android.content.Context;
 import android.util.LruCache;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import org.prebid.mobile.LogUtil;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 public class LruController {
     private final static String TAG = LruController.class.getSimpleName();
 
-    private final static char EXTENSION_SEPARATOR = '.';
     private final static String CACHE_POSTFIX = "_cache";
+
+    /** Starts the name of every stored media file, and of no other file in the app's own directory. */
+    private final static String MEDIA_PREFIX = "prebid-media-";
+
+    /**
+     * Media is reused for an hour after its download; an ad that took it at the end of that hour has
+     * another one to play it in.
+     */
+    private static final long MAX_MEDIA_AGE_MS = TimeUnit.HOURS.toMillis(2);
 
     private static final int MAX_VIDEO_ENTRIES = 30;
     private final static LruCache<String, byte[]> lruCache = new LruCache<>(MAX_VIDEO_ENTRIES);
@@ -73,18 +85,31 @@ public class LruController {
         return false;
     }
 
+    /**
+     * Where the media of {@code url} is stored, relative to the files directory. The name depends on
+     * the whole URL: ad servers give different media the same file name ({@code /a/file.mp4} and
+     * {@code /b/file.mp4}), and an ad must never play another one's.
+     */
     public static String getShortenedPath(String url) {
-        String shortenedPath = url.substring(url.lastIndexOf("/"));
-        StringBuilder builder = new StringBuilder();
+        return "/" + MEDIA_PREFIX + UUID.nameUUIDFromBytes(url.getBytes(StandardCharsets.UTF_8));
+    }
 
-        int extensionIndex = shortenedPath.lastIndexOf(EXTENSION_SEPARATOR);
-        if (extensionIndex != -1) {
-            builder.append(shortenedPath.substring(0, extensionIndex));
+    /**
+     * Deletes the media in {@code directory} that no ad will play any more. An ad server that signs
+     * its URLs gives the same media a new one on every request, so these would pile up.
+     */
+    public static void deleteOldMedia(@Nullable File directory) {
+        File[] media = directory == null
+            ? null
+            : directory.listFiles((dir, name) -> name.startsWith(MEDIA_PREFIX));
+        if (media == null) {
+            return;
         }
-        else {
-            builder.append(shortenedPath);
+        long oldest = System.currentTimeMillis() - MAX_MEDIA_AGE_MS;
+        for (File file : media) {
+            if (file.lastModified() < oldest && !file.delete()) {
+                LogUtil.debug(TAG, "Could not delete old media: " + file.getName());
+            }
         }
-
-        return builder.toString();
     }
 }

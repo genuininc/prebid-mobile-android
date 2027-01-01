@@ -46,6 +46,12 @@ public class CreativeFactory {
 
     private static final String TAG = CreativeFactory.class.getSimpleName();
 
+    /**
+     * Ends the error of an ad refused for want of a video file when it has audio the SDK can play:
+     * without it, trying the ad again as audio would only fail again.
+     */
+    public static final String HAS_AUDIO_MEDIA = "The ad has audio media.";
+
     private AbstractCreative creative;
     private CreativeModel creativeModel;
 
@@ -161,7 +167,9 @@ public class CreativeFactory {
             videoCreativeModel.trackVastError(VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR);
             listener.onFailure(new AdException(
                 AdException.INTERNAL_ERROR,
-                VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR.toString()
+                videoCreativeModel.hasAudioMedia()
+                    ? VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR + " " + HAS_AUDIO_MEDIA
+                    : VASTErrorCodes.NO_SUPPORTED_MEDIA_ERROR.toString()
             ));
             return;
         }

@@ -147,6 +147,7 @@ public class VideoDownloadTask extends FileDownloadTask {
     private GetUrlResult createResult(GetUrlParams param)
     throws Exception {
         result = new GetUrlResult();
+        LruController.deleteOldMedia(file.getParentFile());
         String shortenedPath = getShortenedPath();
         if (file.exists()) {
             LogUtil.debug(TAG, "File exists: " + shortenedPath);

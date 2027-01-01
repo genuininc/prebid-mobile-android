@@ -101,6 +101,7 @@ public class CreativeModelsMakerVastTest {
 
         CreativeModelsMaker.Result result = argumentCaptor.getValue();
         assertVastInline(result.creativeModels, false);
+        assertFalse(((VideoCreativeModel) result.creativeModels.get(0)).hasAudioMedia());
     }
 
     @Test
@@ -149,6 +150,7 @@ public class CreativeModelsMakerVastTest {
 
         assertTrue(videoModel.isAudio());
         assertEquals("https://cdn.test/high.mp3", videoModel.getMediaUrl());
+        assertTrue(videoModel.hasAudioMedia());
     }
 
     @Test
@@ -169,6 +171,7 @@ public class CreativeModelsMakerVastTest {
 
         assertFalse(videoModel.isAudio());
         assertEquals("https://cdn.test/video.mp4", videoModel.getMediaUrl());
+        assertTrue(videoModel.hasAudioMedia());
     }
 
     @Test

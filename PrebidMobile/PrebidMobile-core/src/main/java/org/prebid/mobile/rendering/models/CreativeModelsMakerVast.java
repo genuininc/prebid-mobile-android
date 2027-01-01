@@ -152,8 +152,10 @@ public class CreativeModelsMakerVast extends CreativeModelsMaker {
 
             boolean isAudio = adConfiguration.isAudioCreative();
             videoModel.setAudio(isAudio);
+            String audioMediaUrl = latestVastWrapperParser.getAudioMediaFileUrl(latestVastWrapperParser, 0);
+            videoModel.setHasAudioMedia(audioMediaUrl != null);
             videoModel.setMediaUrl(isAudio
-                                   ? latestVastWrapperParser.getAudioMediaFileUrl(latestVastWrapperParser, 0)
+                                   ? audioMediaUrl
                                    : latestVastWrapperParser.getMediaFileUrl(latestVastWrapperParser, 0));
             videoModel.setMediaDuration(Utils.getMsFrom(videoDuration));
             videoModel.setSkipOffset(skipOffsetMs);

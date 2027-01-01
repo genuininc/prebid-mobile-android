@@ -46,6 +46,7 @@ public class VideoCreativeModel extends CreativeModel {
     private String vastClickthroughUrl;
     private AdVerifications adVerifications;
     private VastAdInfo vastAdInfo;
+    private boolean hasAudioMedia;
     private boolean isAudio;
 
     private boolean vastErrorTracked;
@@ -161,6 +162,15 @@ public class VideoCreativeModel extends CreativeModel {
 
     public void setVastClickthroughUrl(String vastClickthroughUrl) {
         this.vastClickthroughUrl = vastClickthroughUrl;
+    }
+
+    /** Whether the ad has media for the audio player, whatever this model plays it as. */
+    public boolean hasAudioMedia() {
+        return hasAudioMedia;
+    }
+
+    public void setHasAudioMedia(boolean hasAudioMedia) {
+        this.hasAudioMedia = hasAudioMedia;
     }
 
     /** What the creative's VAST says about itself, for the app's own UI; see {@link VastAdInfo}. */
